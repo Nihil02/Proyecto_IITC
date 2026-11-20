@@ -82,3 +82,8 @@ target/
 # IPython
 profile_default/
 ipython_config.py
+
+# Model dataset
+Modelo/UC3M-LP
+Modelo/runs
+*.pt
