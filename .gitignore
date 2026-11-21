@@ -87,3 +87,6 @@ ipython_config.py
 Modelo/UC3M-LP
 Modelo/runs
 *.pt
+
+#Output
+Output
