@@ -2,11 +2,13 @@ from pathlib import Path
 import cv2
 import numpy as np
 
+from Buffers.buffer import Buffer
+
 PARENT_DIR = Path(__file__).resolve().parent.parent
 OUTPUT_DIR = PARENT_DIR / "Output"
 
 
-def process_consumer(buffer):
+def process_consumer(buffer: Buffer):
     print(f"[Consumidor] Proceso iniciado.")
 
     OUTPUT_DIR.mkdir(parents=True, exist_ok=True)

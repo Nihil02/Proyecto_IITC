@@ -5,8 +5,10 @@ import time
 from multiprocessing import Semaphore, Value
 from pathlib import Path
 
+from Buffers.buffer import Buffer
 
-class Disk:
+
+class Disk(Buffer):
     def __init__(
         self,
         folder,

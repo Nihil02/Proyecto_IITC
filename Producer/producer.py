@@ -2,10 +2,12 @@ from pathlib import Path
 import numpy as np
 from ultralytics import YOLO
 
+from Buffers.buffer import Buffer
+
 PARENT_DIR = Path(__file__).resolve().parent.parent
 
 
-def process_producer(buffer):
+def process_producer(buffer: Buffer):
     print(f"[Productor] Proceso iniciado.")
 
     try:
