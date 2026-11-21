@@ -6,7 +6,7 @@ PARENT_DIR = Path(__file__).resolve().parent.parent
 OUTPUT_DIR = PARENT_DIR / "Output"
 
 
-def process_consumer():
+def process_consumer(buffer):
     print(f"[Consumidor] Proceso iniciado.")
 
     OUTPUT_DIR.mkdir(parents=True, exist_ok=True)
@@ -19,7 +19,7 @@ def process_consumer():
     )
 
     while True:
-        payload = None
+        payload = buffer.dequeue()
         if payload is None:
             print(f"[Consumidor] Payload vacio")
             break
@@ -56,10 +56,10 @@ def process_consumer():
 
             corners_src = np.array(
                 [
-                    pts[np.argmin(pts_sum)],    # sup-izq 
-                    pts[np.argmin(pts_diff)],   # sup-der
-                    pts[np.argmax(pts_diff)],   # inf-izq
-                    pts[np.argmax(pts_sum)],    # inf-der
+                    pts[np.argmin(pts_sum)],  # sup-izq
+                    pts[np.argmin(pts_diff)],  # sup-der
+                    pts[np.argmax(pts_diff)],  # inf-izq
+                    pts[np.argmax(pts_sum)],  # inf-der
                 ],
                 dtype=np.float32,
             )
