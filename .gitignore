@@ -91,3 +91,4 @@ Modelo/runs
 #Output
 Output
 shared_memory_disk
+metrics.csv
