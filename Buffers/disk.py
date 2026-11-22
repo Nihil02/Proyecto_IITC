@@ -32,7 +32,7 @@ class Disk(Buffer):
         return self.folder / f"slot_{idx}.bin"
 
     def set_time(self, start):
-        elapsed = time.time() - start
+        elapsed = time.perf_counter() - start
         with self.transfer_time.get_lock():
             self.transfer_time.value += elapsed
 
@@ -53,7 +53,7 @@ class Disk(Buffer):
 
         data = pickle.dumps(payload)
 
-        start = time.time()
+        start = time.perf_counter()
         with open(self.create_slot(idx), "wb") as f:
             f.write(data)
             f.flush()
@@ -70,7 +70,7 @@ class Disk(Buffer):
 
         self.used[idx].acquire()
 
-        start = time.time()
+        start = time.perf_counter()
         with open(self.create_slot(idx), "rb") as f:
             with mmap.mmap(f.fileno(), 0, access=mmap.ACCESS_READ) as mm:
                 raw = mm.read()
