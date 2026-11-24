@@ -87,6 +87,7 @@ ipython_config.py
 Modelo/UC3M-LP
 Modelo/runs
 *.pt
+!Modelo/weights/best.pt
 
 #Output
 Output
