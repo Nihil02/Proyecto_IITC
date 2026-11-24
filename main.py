@@ -109,19 +109,36 @@ if __name__ == "__main__":
         *(modos[args.modo](args.cap) for _ in range(args.rep))
     )
 
+    elapsed_mean = statistics.mean(elapsed)
+    elapsed_median = statistics.median(elapsed)
+    elapsed_sd = 0
+
+    transfer_mean = statistics.mean(transfer_time)
+    transfer_median = statistics.median(transfer_time)
+    transfer_sd = 0
+
+    dropped_mean = statistics.mean(dropped_total)
+    dropped_median = statistics.median(dropped_total)
+    dropped_sd = 0
+
+    if args.rep > 1:
+        elapsed_sd = statistics.stdev(elapsed)
+        transfer_sd = statistics.stdev(transfer_time)
+        dropped_sd = statistics.stdev(dropped_total)
+
     print()
     print(f"[Main] Resultados finales para {args.rep} repeticiones")
     print(f"Tiempo transcurrido total (en segundos):")
     print(
-        f"Promedio: {statistics.mean(elapsed):.4f}, Mediana: {statistics.median(elapsed):.4f}, D.E.: {statistics.stdev(elapsed):.4f}"
+        f"Promedio: {elapsed_mean:.4f}, Mediana: {elapsed_median:.4f}, D.E.: {elapsed_sd:.4f}"
     )
     print(f"Tiempo transcurrido de transferencias (en segundos):")
     print(
-        f"Promedio: {statistics.mean(transfer_time):.4f}, Mediana: {statistics.median(transfer_time):.4f}, D.E.: {statistics.stdev(transfer_time):.4f}"
+        f"Promedio: {transfer_mean:.4f}, Mediana: {transfer_median:.4f}, D.E.: {transfer_sd:.4f}"
     )
     print(f"Elementos descartados (overflow):")
     print(
-        f"Promedio: {statistics.mean(dropped_total):.2f}, Mediana: {statistics.median(dropped_total):.2f}, D.E.: {statistics.stdev(dropped_total):.1f}"
+        f"Promedio: {dropped_mean:.2f}, Mediana: {dropped_median:.2f}, D.E.: {dropped_sd:.2f}"
     )
 
     csv_path = PARENT_DIR / "metrics.csv"
@@ -145,15 +162,15 @@ if __name__ == "__main__":
         args.modo,
         args.cap,
         args.rep,
-        f"{statistics.mean(elapsed):.4f}",
-        f"{statistics.median(elapsed):.4f}",
-        f"{statistics.stdev(elapsed):.4f}",
-        f"{statistics.mean(transfer_time):.4f}",
-        f"{statistics.median(transfer_time):.4f}",
-        f"{statistics.stdev(transfer_time):.4f}",
-        f"{statistics.mean(dropped_total):.4f}",
-        f"{statistics.median(dropped_total):.4f}",
-        f"{statistics.stdev(dropped_total):.4f}",
+        f"{elapsed_mean:.4f}",
+        f"{elapsed_median:.4f}",
+        f"{elapsed_sd:.4f}",
+        f"{transfer_mean:.4f}",
+        f"{transfer_median:.4f}",
+        f"{transfer_sd:.4f}",
+        f"{dropped_mean:.4f}",
+        f"{dropped_median:.4f}",
+        f"{dropped_sd:.4f}",
     ]
 
     with open(csv_path, "a", newline="", encoding="utf-8") as f:
