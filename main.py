@@ -1,3 +1,4 @@
+from functools import partial
 from multiprocessing import Process
 from pathlib import Path
 import time
@@ -13,16 +14,16 @@ from Producer.producer import process_producer
 PARENT_DIR = Path(__file__).resolve().parent
 
 
-def run_disk(capacity):
-    """Ejecuta los procesos con un buffer en disco."""
+def run(capacity, buffer_factory, label):
+    """Ejecuta los procesos con el buffer indicado."""
 
     start_time = time.perf_counter()
-    disk_buffer = None
+    buffer = None
 
     try:
-        disk_buffer = Disk(capacity=capacity, folder=PARENT_DIR / "shared_memory_disk")
-        p_prod = Process(target=process_producer, args=(disk_buffer,))
-        p_cons = Process(target=process_consumer, args=(disk_buffer,))
+        buffer = buffer_factory(capacity=capacity)
+        p_prod = Process(target=process_producer, args=(buffer,))
+        p_cons = Process(target=process_consumer, args=(buffer,))
 
         p_prod.start()
         p_cons.start()
@@ -30,53 +31,29 @@ def run_disk(capacity):
         p_prod.join()
         p_cons.join()
     finally:
-        if disk_buffer is not None:
-            disk_buffer.cleanup()
+        if buffer is not None:
+            buffer.cleanup()
         print()
 
     elapsed = time.perf_counter() - start_time
-    transfer_time = disk_buffer.transfer_time.value
-    dropped_total = disk_buffer.dropped.value
+    transfer_time = buffer.transfer_time.value
+    dropped_total = buffer.dropped.value
 
     print(
-        f"[Main] Procesos con buffer en disco finalizados en {elapsed:.4f} s (transferencias: {transfer_time:.4f} s, descartados: {dropped_total}).\n"
-    )
-    return elapsed, transfer_time, dropped_total
-
-
-def run_ram(capacity):
-    """Ejecuta los procesos con un buffer en RAM."""
-
-    start_time = time.perf_counter()
-    ram_buffer = None
-
-    try:
-        ram_buffer = Ram(capacity=capacity)
-        p_prod = Process(target=process_producer, args=(ram_buffer,))
-        p_cons = Process(target=process_consumer, args=(ram_buffer,))
-
-        p_prod.start()
-        p_cons.start()
-
-        p_prod.join()
-        p_cons.join()
-    finally:
-        if ram_buffer is not None:
-            ram_buffer.cleanup()
-        print()
-
-    elapsed = time.perf_counter() - start_time
-    transfer_time = ram_buffer.transfer_time.value
-    dropped_total = ram_buffer.dropped.value
-
-    print(
-        f"[Main] Procesos con buffer en RAM finalizados en {elapsed:.4f} s (transferencias: {transfer_time:.4f} s, descartados: {dropped_total}).\n"
+        f"[Main] Procesos con buffer en {label} finalizados en {elapsed:.4f} s (transferencias: {transfer_time:.4f} s, descartados: {dropped_total}).\n"
     )
     return elapsed, transfer_time, dropped_total
 
 
 if __name__ == "__main__":
-    modos = {"disco": run_disk, "ram": run_ram}
+    modos = {
+        "disco": partial(
+            run,
+            buffer_factory=partial(Disk, folder=PARENT_DIR / "shared_memory_disk"),
+            label="disco",
+        ),
+        "ram": partial(run, buffer_factory=Ram, label="RAM"),
+    }
 
     parser = argparse.ArgumentParser()
     parser.add_argument(
